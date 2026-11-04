@@ -220,7 +220,7 @@ pub struct OrderbookQuery {
 /// Response from `GET /series/{series_ticker}/markets/{ticker}/candlesticks` endpoint.
 ///
 /// Returns historical candlestick (OHLC) data for a market.
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "candles: {} markets (adjusted_end_ts={})",
     "self.market_tickers.len()",
@@ -231,7 +231,9 @@ pub struct OrderbookQuery {
 /// Response model for API endpoint.
 ///
 pub struct GetMarketCandlesticksResponse {
+    #[serde(rename = "candlesticks")]
     pub market_candlesticks: Vec<Candlestick>,
+    #[serde(rename = "ticker")]
     pub market_ticker: String,
 }
 
@@ -240,7 +242,7 @@ pub struct GetMarketCandlesticksResponse {
 ///
 /// Contains OHLC (Open, High, Low, Close) data for both yes and no sides,
 /// along with volume and open interest statistics.
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "ts={} vol={} oi={:?} price[{}] bid[{}] ask[{}]",
     "self.end_period_ts",
@@ -271,7 +273,7 @@ pub struct Candlestick {
 /// Statistical price information for a candlestick period.
 ///
 /// Contains OHLC values, min/max/mean statistics, and previous period comparisons.
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "prev={:?} o={:?} h={:?} l={:?} c={:?}",
     "self.previous",
@@ -305,7 +307,7 @@ pub struct PriceStats {
 
 
 /// OHLC (Open, High, Low, Close) data for one side of the market (yes or no).
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display("O/H/L/C={}/{}/{}/{}", "self.open", "self.high", "self.low", "self.close")]
 pub struct SideOhlc {
     pub open: u32,
@@ -358,7 +360,7 @@ pub struct GetTradesResponse {
 /// Represents a single trade execution on a market.
 ///
 /// Contains trade details including price, quantity, side, and timestamp.
-#[derive(serde::Deserialize, Display, Debug, Clone)]
+#[derive(serde::Deserialize, serde::Serialize, Display, Debug, Clone)]
 #[display("Trade: {} {} @ ${} ({})", ticker, count, price, taker_side)]
 pub struct Trade {
     pub count: i64,
