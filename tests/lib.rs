@@ -3,6 +3,7 @@ pub mod common;
 pub mod communications_test;
 pub mod events_test;
 pub mod exchange_test;
+pub mod historical_test;
 pub mod markets_test;
 pub mod milestones_test;
 pub mod multivariate_collections_test;

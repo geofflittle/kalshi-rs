@@ -58,6 +58,7 @@ pub mod api_keys; // API key management
 pub mod communications; // Announcements and communications
 pub mod events; // Event data and queries
 pub mod exchange; // Exchange status and schedule
+pub mod historical; // Historical trade data
 pub mod markets; // Market data and trading
 pub mod milestones; // Milestone tracking
 pub mod multivariate_collections; // Multivariate event collections

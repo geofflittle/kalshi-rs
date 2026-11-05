@@ -309,7 +309,7 @@ pub struct MarketCandlesticks {
     pub candlesticks: Vec<Candlestick>,
 }
 
-/// Query parameters for `GET /markets/trades` endpoint.
+/// Query parameters for `GET /markets/trades` and `GET /historical/trades` endpoints.
 #[derive(Serialize)]
 pub struct GetTradesQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -324,9 +324,9 @@ pub struct GetTradesQuery {
     pub max_ts: Option<u64>,
 }
 
-/// Response from `GET /markets/trades` endpoint.
+/// Response from `GET /markets/trades` and `GET /historical/trades` endpoints.
 ///
-/// Returns a list of recent trades with optional pagination cursor.
+/// Returns a list of trades with optional pagination cursor.
 #[derive(Debug, Clone, Deserialize, Display)]
 #[display("All trades available: {:?}", trades)]
 pub struct GetTradesResponse {
