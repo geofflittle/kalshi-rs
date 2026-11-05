@@ -12,7 +12,6 @@ use std::collections::HashMap;
 /// Contains comprehensive market data including pricing, volume, liquidity,
 /// and settlement information for binary prediction markets.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-
 pub struct Market {
     pub ticker: String,
     pub event_ticker: String,
@@ -86,7 +85,6 @@ pub struct Market {
 ///
 /// Used for markets that are part of composite multi-outcome events.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-
 pub struct MveSelectedLeg {
     pub event_ticker: String,
     pub market_ticker: String,
@@ -95,7 +93,6 @@ pub struct MveSelectedLeg {
 
 /// Defines a price range for market trading with specified step increments.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-
 pub struct PriceRange {
     pub start: String,
     pub end: String,
@@ -107,7 +104,6 @@ pub struct PriceRange {
 /// Contains a list of markets with optional cursor for pagination.
 #[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display("All markets {:?}", markets)]
-
 pub struct GetMarketsResponse {
     pub cursor: Option<String>,
     pub markets: Vec<Market>,
@@ -118,7 +114,6 @@ pub struct GetMarketsResponse {
 /// Returns detailed information for a single market.
 #[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display("Market {:?}", market)]
-
 pub struct GetMarketResponse {
     pub market: Market,
 }
@@ -127,7 +122,6 @@ pub struct GetMarketResponse {
 ///
 /// All fields are optional filters for market retrieval.
 #[derive(Serialize, Default)]
-
 pub struct MarketsQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<u16>,
@@ -151,7 +145,6 @@ pub struct MarketsQuery {
 ///
 /// Contains the current orderbook with bid/ask levels.
 #[derive(serde::Deserialize, Display, Debug)]
-
 pub struct GetMarketOrderbookResponse {
     pub orderbook_fp: Orderbook,
 }
@@ -166,7 +159,6 @@ pub struct GetMarketOrderbookResponse {
     no_dollars,
     yes_dollars
 )]
-
 /// Orderbook data model.
 ///
 pub struct Orderbook {
@@ -176,7 +168,6 @@ pub struct Orderbook {
 
 /// Query parameters for `GET /markets/{ticker}/orderbook` endpoint.
 #[derive(Serialize)]
-
 pub struct OrderbookQuery {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub depth: Option<u128>,
@@ -191,7 +182,6 @@ pub struct OrderbookQuery {
     candlesticks.len(),
     ticker
 )]
-
 /// Response model for API endpoint.
 ///
 pub struct GetMarketCandlesticksResponse {
@@ -213,7 +203,6 @@ pub struct GetMarketCandlesticksResponse {
     yes_bid,
     yes_ask
 )]
-
 /// Candlestick data model.
 ///
 pub struct Candlestick {
@@ -241,7 +230,6 @@ pub struct Candlestick {
     low_dollars,
     close_dollars
 )]
-
 /// PriceStats data model.
 ///
 pub struct PriceStats {

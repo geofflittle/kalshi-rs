@@ -27,7 +27,7 @@ impl KalshiWebsocketClient {
             sender: Mutex::new(None),
             receiver: Mutex::new(None),
             cmd_id: std::sync::Mutex::new(1_u64),
-            account: account,
+            account,
             user_agent: None,
         }
     }
@@ -103,7 +103,7 @@ impl KalshiWebsocketClient {
             );
             return Err(err_string.into());
         }
-        return Ok(());
+        Ok(())
     }
 
     pub async fn send_message(&self, message: String) -> Result<(), KalshiError> {
