@@ -1,0 +1,102 @@
+{
+  "markets": [
+    {
+      "candlesticks": [
+        {
+          "end_period_ts": 1788235260,
+          "open_interest_fp": "84413.06",
+          "price": {
+            "close_dollars": "0.6600",
+            "high_dollars": "0.6600",
+            "low_dollars": "0.4500",
+            "mean_dollars": "0.5594",
+            "open_dollars": "0.5000"
+          },
+          "volume_fp": "132071.02",
+          "yes_ask": {
+            "close_dollars": "0.6600",
+            "high_dollars": "0.9990",
+            "low_dollars": "0.4900",
+            "open_dollars": "0.9990"
+          },
+          "yes_bid": {
+            "close_dollars": "0.6500",
+            "high_dollars": "0.6500",
+            "low_dollars": "0.0000",
+            "open_dollars": "0.0000"
+          }
+        },
+        {
+          "end_period_ts": 1788236160,
+          "open_interest_fp": "652005.66",
+          "price": {
+            "previous_dollars": "0.0010"
+          },
+          "volume_fp": "0.00",
+          "yes_ask": {
+            "close_dollars": "1.0000",
+            "high_dollars": "1.0000",
+            "low_dollars": "0.0010",
+            "open_dollars": "0.0010"
+          },
+          "yes_bid": {
+            "close_dollars": "0.0000",
+            "high_dollars": "0.0000",
+            "low_dollars": "0.0000",
+            "open_dollars": "0.0000"
+          }
+        }
+      ],
+      "market_ticker": "KXBTC15M-26SEP010015-15"
+    },
+    {
+      "candlesticks": [
+        {
+          "end_period_ts": 1788236160,
+          "open_interest_fp": "85157.69",
+          "price": {
+            "close_dollars": "0.6800",
+            "high_dollars": "0.6900",
+            "low_dollars": "0.5200",
+            "mean_dollars": "0.5929",
+            "open_dollars": "0.5400"
+          },
+          "volume_fp": "138344.24",
+          "yes_ask": {
+            "close_dollars": "0.6900",
+            "high_dollars": "1.0000",
+            "low_dollars": "0.5300",
+            "open_dollars": "1.0000"
+          },
+          "yes_bid": {
+            "close_dollars": "0.6800",
+            "high_dollars": "0.6800",
+            "low_dollars": "0.1700",
+            "open_dollars": "0.1700"
+          }
+        },
+        {
+          "end_period_ts": 1788237060,
+          "open_interest_fp": "918695.64",
+          "price": {
+            "previous_dollars": "0.9990"
+          },
+          "volume_fp": "0.00",
+          "yes_ask": {
+            "close_dollars": "1.0000",
+            "high_dollars": "1.0000",
+            "low_dollars": "1.0000",
+            "open_dollars": "1.0000"
+          },
+          "yes_bid": {
+            "close_dollars": "0.0000",
+            "high_dollars": "0.9990",
+            "low_dollars": "0.0000",
+            "open_dollars": "0.9990"
+          }
+        }
+      ],
+      "market_ticker": "KXBTC15M-26SEP010030-30"
+    }
+  ]
+}

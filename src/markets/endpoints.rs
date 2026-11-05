@@ -11,16 +11,19 @@
 use crate::client::KalshiClient;
 use crate::errors::KalshiError;
 use crate::markets::models::{
-    CandlesticksQuery, GetMarketCandlesticksResponse, GetMarketOrderbookResponse,
-    GetMarketResponse, GetMarketsResponse, GetTradesQuery, GetTradesResponse, MarketsQuery,
-    OrderbookQuery,
+    BatchCandlesticksQuery, BatchCandlesticksResponse, CandlesticksQuery,
+    GetMarketCandlesticksResponse, GetMarketOrderbookResponse, GetMarketResponse,
+    GetMarketsResponse, GetTradesQuery, GetTradesResponse, MarketsQuery, OrderbookQuery,
 };
+use serde::de::DeserializeOwned;
+use serde::Serialize;
 
 const GET_MARKETS: &str = "/trade-api/v2/markets";
 const GET_MARKET: &str = "/trade-api/v2/markets/{}";
 const GET_TRADES: &str = "/trade-api/v2/markets/trades";
 const GET_MARKET_ORDERBOOK: &str = "/trade-api/v2/markets/{}/orderbook";
 const GET_MARKET_CANDLESTICKS: &str = "/trade-api/v2/series/{}/markets/{}/candlesticks";
+const BATCH_GET_MARKET_CANDLESTICKS: &str = "/trade-api/v2/markets/candlesticks";
 
 impl KalshiClient {
     /// Retrieves a list of markets from Kalshi.
@@ -47,21 +50,7 @@ impl KalshiClient {
         &self,
         params: &MarketsQuery,
     ) -> Result<GetMarketsResponse, KalshiError> {
-        // Only append '?' if there are actual query params to avoid malformed URLs
-        let query = serde_urlencoded::to_string(&params)
-            .map_err(|e| KalshiError::Other(format!("Failed to serialize params: {}", e)))?;
-        let url = if query.is_empty() {
-            GET_MARKETS.to_string()
-        } else {
-            format!("{}?{}", GET_MARKETS, query)
-        };
-        let resp = self.unauthenticated_get(&url).await?;
-        let data: GetMarketsResponse = serde_json::from_str(&resp).map_err(|e| {
-            KalshiError::Other(format!(
-                "Invalid Parsing response format: Parse error: {e}. Response: {resp}"
-            ))
-        })?;
-        Ok(data)
+        self.get_query_at(GET_MARKETS, params).await
     }
 
     /// Retrieves detailed information for a specific market.
@@ -119,20 +108,28 @@ impl KalshiClient {
             min_ts,
             max_ts,
         };
-        let query = serde_urlencoded::to_string(&params)
+        self.get_query_at(GET_TRADES, &params).await
+    }
+
+    /// Retrieves a path with query parameters, unauthenticated, and parses the JSON body.
+    pub(crate) async fn get_query_at<Q: Serialize, R: DeserializeOwned>(
+        &self,
+        path: &str,
+        params: &Q,
+    ) -> Result<R, KalshiError> {
+        let query = serde_urlencoded::to_string(params)
             .map_err(|e| KalshiError::Other(format!("Failed to serialize params: {}", e)))?;
         let url = if query.is_empty() {
-            GET_TRADES.to_string()
+            path.to_string()
         } else {
-            format!("{}?{}", GET_TRADES, query)
+            format!("{}?{}", path, query)
         };
         let resp = self.unauthenticated_get(&url).await?;
-        let data: GetTradesResponse = serde_json::from_str(&resp).map_err(|e| {
+        serde_json::from_str(&resp).map_err(|e| {
             KalshiError::Other(format!(
                 "Invalid Parsing response format: Parse error: {e}. Response: {resp}"
             ))
-        })?;
-        Ok(data)
+        })
     }
 
     /// Retrieves the current orderbook for a specific market.
@@ -213,19 +210,28 @@ impl KalshiClient {
             end_ts,
             period_interval,
         };
-        let query = serde_urlencoded::to_string(&params)
-            .map_err(|e| KalshiError::Other(format!("Failed to serialize params: {}", e)))?;
-        let url = if query.is_empty() {
-            base_url
-        } else {
-            format!("{}?{}", base_url, query)
+        self.get_query_at(&base_url, &params).await
+    }
+
+    /// Retrieves candlesticks for up to 100 markets in one request.
+    ///
+    /// **Endpoint:** `GET /markets/candlesticks`
+    ///
+    /// The server refuses a request whose market count times candlesticks per market exceeds 10,000.
+    pub async fn batch_get_market_candlesticks(
+        &self,
+        tickers: &[&str],
+        start_ts: i64,
+        end_ts: i64,
+        period_interval: u32,
+    ) -> Result<BatchCandlesticksResponse, KalshiError> {
+        let params = BatchCandlesticksQuery {
+            market_tickers: tickers.join(","),
+            start_ts,
+            end_ts,
+            period_interval,
         };
-        let resp = self.unauthenticated_get(&url).await?;
-        let data: GetMarketCandlesticksResponse = serde_json::from_str(&resp).map_err(|e| {
-            KalshiError::Other(format!(
-                "Invalid Parsing response format: Parse error: {e}. Response: {resp}"
-            ))
-        })?;
-        Ok(data)
+        self.get_query_at(BATCH_GET_MARKET_CANDLESTICKS, &params)
+            .await
     }
 }

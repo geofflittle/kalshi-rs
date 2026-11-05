@@ -287,6 +287,28 @@ pub struct CandlesticksQuery {
     pub period_interval: u32,
 }
 
+/// Query parameters for `GET /markets/candlesticks` endpoint.
+#[derive(Serialize)]
+pub struct BatchCandlesticksQuery {
+    pub market_tickers: String,
+    pub start_ts: i64,
+    pub end_ts: i64,
+    pub period_interval: u32,
+}
+
+/// Response from `GET /markets/candlesticks` endpoint.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BatchCandlesticksResponse {
+    pub markets: Vec<MarketCandlesticks>,
+}
+
+/// The candlesticks of one market in a batch candlesticks response.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MarketCandlesticks {
+    pub market_ticker: String,
+    pub candlesticks: Vec<Candlestick>,
+}
+
 /// Query parameters for `GET /markets/trades` endpoint.
 #[derive(Serialize)]
 pub struct GetTradesQuery {

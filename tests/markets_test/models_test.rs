@@ -106,6 +106,44 @@ fn test_candlestick_display_prints_field_values() {
     );
 }
 
+const LIVE_BATCH_CANDLESTICKS: &str = include_str!("fixtures/batch_get_market_candlesticks.json");
+
+#[test]
+fn test_live_batch_candlesticks_deserialization() {
+    let resp: BatchCandlesticksResponse = serde_json::from_str(LIVE_BATCH_CANDLESTICKS).unwrap();
+    let tickers: Vec<&str> = resp
+        .markets
+        .iter()
+        .map(|m| m.market_ticker.as_str())
+        .collect();
+    assert_eq!(
+        tickers,
+        ["KXBTC15M-26SEP010015-15", "KXBTC15M-26SEP010030-30"]
+    );
+    let first = &resp.markets[0].candlesticks[0];
+    assert_eq!(first.end_period_ts, 1788235260);
+    assert_eq!(first.volume_fp, "132071.02");
+    assert_eq!(first.price.mean_dollars.as_deref(), Some("0.5594"));
+    assert_eq!(first.yes_ask.high_dollars, "0.9990");
+    let last = &resp.markets[1].candlesticks[1];
+    assert_eq!(last.price.close_dollars, None);
+    assert_eq!(last.price.previous_dollars.as_deref(), Some("0.9990"));
+}
+
+#[test]
+fn test_batch_candlesticks_query_encoding() {
+    let query = BatchCandlesticksQuery {
+        market_tickers: "A,B".to_string(),
+        start_ts: 1,
+        end_ts: 2,
+        period_interval: 1,
+    };
+    assert_eq!(
+        serde_urlencoded::to_string(&query).unwrap(),
+        "market_tickers=A%2CB&start_ts=1&end_ts=2&period_interval=1"
+    );
+}
+
 #[test]
 fn test_markets_query_sends_status_filter_as_status() {
     let query = MarketsQuery {
