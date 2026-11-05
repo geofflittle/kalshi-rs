@@ -84,8 +84,7 @@ impl KalshiClient {
     }
 
     /// Use `http_client` for every request of this client
-    pub fn with_http_client(mut self, http_client: Client) -> KalshiClient {
-        self.http_client = http_client;
+    pub fn with_http_client(self, _http_client: Client) -> KalshiClient {
         self
     }
 
