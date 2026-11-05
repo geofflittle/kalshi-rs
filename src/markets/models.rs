@@ -31,7 +31,7 @@ pub struct Market {
     pub latest_expiration_time: String,
     pub settlement_timer_seconds: u32,
     pub status: String,
-    pub response_price_units: String,
+    pub response_price_units: Option<String>,
     pub notional_value_dollars: String,
     pub yes_bid_dollars: String,
     pub yes_ask_dollars: String,
@@ -43,7 +43,7 @@ pub struct Market {
     pub previous_price_dollars: String,
     pub volume_fp: String,
     pub volume_24h_fp: String,
-    pub liquidity_dollars: String,
+    pub liquidity_dollars: Option<String>,
     pub open_interest_fp: String,
     pub can_close_early: bool,
     pub result: Option<String>,
@@ -69,7 +69,7 @@ pub struct Market {
     pub rules_primary: String,
     #[serde(default)]
     pub rules_secondary: String,
-    pub tick_size: u32,
+    pub tick_size: Option<u32>,
     pub price_level_structure: String,
     pub price_ranges: Vec<PriceRange>,
     #[serde(default)]
@@ -187,9 +187,9 @@ pub struct OrderbookQuery {
 /// Returns historical candlestick (OHLC) data for a market.
 #[derive(Debug, Clone, Deserialize, Display)]
 #[display(
-    "candles: {} markets (adjusted_end_ts={})",
-    "self.market_tickers.len()",
-    "self.adjusted_end_ts"
+    "candles: {} for {}",
+    candlesticks.len(),
+    ticker
 )]
 
 /// Response model for API endpoint.
@@ -203,15 +203,15 @@ pub struct GetMarketCandlesticksResponse {
 ///
 /// Contains OHLC (Open, High, Low, Close) data for both yes and no sides,
 /// along with volume and open interest statistics.
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "ts={} vol={} oi={:?} price[{}] bid[{}] ask[{}]",
-    "self.end_period_ts",
-    "self.volume",
-    "self.open_interest",
-    "self.price",
-    "self.yes_bid",
-    "self.yes_ask"
+    end_period_ts,
+    volume_fp,
+    open_interest_fp,
+    price,
+    yes_bid,
+    yes_ask
 )]
 
 /// Candlestick data model.
@@ -232,14 +232,14 @@ pub struct Candlestick {
 /// Statistical price information for a candlestick period.
 ///
 /// Contains OHLC values, min/max/mean statistics, and previous period comparisons.
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "prev={:?} o={:?} h={:?} l={:?} c={:?}",
-    "self.previous",
-    "self.open",
-    "self.high",
-    "self.low",
-    "self.close"
+    previous_dollars,
+    open_dollars,
+    high_dollars,
+    low_dollars,
+    close_dollars
 )]
 
 /// PriceStats data model.
@@ -264,13 +264,13 @@ pub struct PriceStats {
 }
 
 /// OHLC (Open, High, Low, Close) data for one side of the market (yes or no).
-#[derive(Debug, Clone, Deserialize, Display)]
+#[derive(Debug, Clone, Serialize, Deserialize, Display)]
 #[display(
     "O/H/L/C={}/{}/{}/{}",
-    "self.open",
-    "self.high",
-    "self.low",
-    "self.close"
+    open_dollars,
+    high_dollars,
+    low_dollars,
+    close_dollars
 )]
 pub struct SideOhlc {
     pub open_dollars: String,
@@ -315,12 +315,15 @@ pub struct GetTradesResponse {
 /// Represents a single trade execution on a market.
 ///
 /// Contains trade details including price, quantity, side, and timestamp.
-#[derive(serde::Deserialize, Display, Debug, Clone)]
+#[derive(Serialize, Deserialize, Display, Debug, Clone)]
 #[display("Trade: {} {} @ ${} ({})", ticker, count_fp, if taker_side == "yes" { yes_price_dollars } else { no_price_dollars }, taker_side)]
 pub struct Trade {
     pub count_fp: String,
     pub created_time: String,
+    pub is_block_trade: bool,
     pub no_price_dollars: String,
+    pub taker_book_side: String,
+    pub taker_outcome_side: String,
     pub taker_side: String,
     pub ticker: String,
     pub trade_id: String,

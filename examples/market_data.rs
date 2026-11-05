@@ -90,7 +90,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("      Volume (24h): {}", m.volume_24h_fp);
     println!("      Total Volume: {}", m.volume_fp);
     println!("      Open Interest: {}", m.open_interest_fp);
-    println!("      Liquidity: ${}", m.liquidity_dollars);
+    if let Some(liquidity) = &m.liquidity_dollars {
+        println!("      Liquidity: ${}", liquidity);
+    }
     println!("\n4. Price History (Last 7 Days)");
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64;
     let seven_days_ago = now - (7 * 24 * 60 * 60);
