@@ -159,3 +159,51 @@ impl KalshiWebsocketClient {
         TryInto::<KalshiSocketMessage>::try_into(message)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tokio::net::TcpListener;
+    use tokio::task::JoinHandle;
+    use tokio_tungstenite::tungstenite::error::ProtocolError;
+    use tokio_tungstenite::tungstenite::Error;
+
+    async fn served() -> (KalshiWebsocketClient, JoinHandle<Option<Message>>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move {
+            let (tcp, _) = listener.accept().await.unwrap();
+            let mut ws = tokio_tungstenite::accept_async(tcp).await.unwrap();
+            ws.next().await.and_then(Result::ok)
+        });
+        let (ws, _) = connect_async(format!("ws://{addr}")).await.unwrap();
+        let (sender, receiver) = ws.split();
+        let client = KalshiWebsocketClient::new(Account::new(String::new(), String::new()));
+        client.set_sender(sender).await;
+        client.set_receiver(receiver).await;
+        (client, server)
+    }
+
+    #[tokio::test]
+    async fn a_sent_message_reaches_the_server() {
+        let (client, server) = served().await;
+        client.send_message("hello".into()).await.unwrap();
+        assert_eq!(server.await.unwrap(), Some(Message::text("hello")));
+    }
+
+    #[tokio::test]
+    async fn a_failed_send_reports_the_socket_error() {
+        let (client, _server) = served().await;
+        let mut sender = client.sender.lock().await;
+        sender.as_mut().unwrap().close().await.unwrap();
+        drop(sender);
+        let socket =
+            KalshiError::Other(Error::Protocol(ProtocolError::SendAfterClosing).to_string());
+        let message = client.send_message("hello".into()).await.unwrap_err();
+        let ping = client.send_ping(Vec::new()).await.unwrap_err();
+        assert_eq!(
+            (message.to_string(), ping.to_string()),
+            (socket.to_string(), socket.to_string())
+        );
+    }
+}
