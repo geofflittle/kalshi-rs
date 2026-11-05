@@ -18,6 +18,7 @@ pub struct KalshiWebsocketClient {
     receiver: Mutex<Option<stream::SplitStream<WebSocketStream<MaybeTlsStream<TcpStream>>>>>,
     cmd_id: std::sync::Mutex<u64>,
     account: Account,
+    user_agent: Option<String>,
 }
 
 impl KalshiWebsocketClient {
@@ -27,7 +28,13 @@ impl KalshiWebsocketClient {
             receiver: Mutex::new(None),
             cmd_id: std::sync::Mutex::new(1_u64),
             account: account,
+            user_agent: None,
         }
+    }
+
+    pub fn with_user_agent(mut self, agent: &str) -> Self {
+        self.user_agent = Some(agent.to_string());
+        self
     }
 
     pub(crate) fn get_cmd_id(&self) -> u64 {
@@ -69,7 +76,10 @@ impl KalshiWebsocketClient {
             .with_header("KALSHI-ACCESS-TIMESTAMP", timestamp)
             .with_header("KALSHI-ACCESS-SIGNATURE", signature);
 
-        Ok(request)
+        Ok(match &self.user_agent {
+            Some(agent) => request.with_header("User-Agent", agent),
+            None => request,
+        })
     }
 
     pub async fn connect(&self) -> Result<(), KalshiError> {
@@ -114,11 +124,29 @@ impl KalshiWebsocketClient {
         }
     }
 
-    async fn next_unparsed_message(&self) -> Result<Message, KalshiError> {
+    pub async fn send_ping(&self, payload: Vec<u8>) -> Result<(), KalshiError> {
+        let mut lock = self.sender.lock().await;
+        let Some(sender) = lock.as_mut() else {
+            return Err(KalshiError::Other(
+                "`sender` field is none. call connect method first".into(),
+            ));
+        };
+        sender
+            .send(Message::Ping(payload.into()))
+            .await
+            .map_err(|e| KalshiError::Other(format!("{e}")))
+    }
+
+    pub async fn next_unparsed_message(&self) -> Result<Message, KalshiError> {
         // aquire lock
         let mut lock = self.receiver.lock().await;
+        let Some(receiver) = lock.as_mut() else {
+            return Err(KalshiError::Other(
+                "`receiver` field is none. call connect method first".into(),
+            ));
+        };
         // await next message while holding lock
-        let next = lock.as_mut().unwrap().next().await;
+        let next = receiver.next().await;
         // mapping errs
         match next {
             Some(res) => res.map_err(|e| KalshiError::Other(format!("{e}"))),

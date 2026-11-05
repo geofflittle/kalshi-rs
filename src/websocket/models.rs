@@ -83,6 +83,39 @@ impl KalshiSocketMessage {
 #[serde(transparent)]
 pub struct RawJson(String);
 
+// Fields any message may hold, read without the channel body
+#[derive(Deserialize, Debug, PartialEq)]
+pub struct MessageEnvelope {
+    #[serde(rename = "type")]
+    pub kind: MessageKind,
+    pub id: Option<i64>,
+    pub sid: Option<i64>,
+    pub seq: Option<i64>,
+    pub msg: Option<EnvelopeBody>,
+}
+
+#[derive(Deserialize, Debug, PartialEq, Clone, Copy)]
+#[serde(rename_all = "snake_case")]
+pub enum MessageKind {
+    Subscribed,
+    Unsubscribed,
+    Ok,
+    Error,
+    OrderbookSnapshot,
+    OrderbookDelta,
+    Trade,
+    Ticker,
+    Fill,
+    MarketPosition,
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Deserialize, Debug, PartialEq)]
+pub struct EnvelopeBody {
+    pub market_ticker: Option<String>,
+}
+
 impl fmt::Debug for RawJson {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match serde_json::from_str::<serde_json::Value>(&self.0) {
@@ -146,8 +179,8 @@ pub struct OrderbookSnapshot {
 pub struct OrderbookSnapshotMessage {
     pub market_ticker: String,
     pub market_id: String,
-    pub yes_dollars: Option<Vec<(String, String)>>,
-    pub no_dollars: Option<Vec<(String, String)>>,
+    pub yes_dollars_fp: Option<Vec<(String, String)>>,
+    pub no_dollars_fp: Option<Vec<(String, String)>>,
 }
 
 #[derive(Deserialize, Debug)]
@@ -193,7 +226,6 @@ pub struct TickerUpdate {
     pub msg: TickerUpdateMessage,
 }
 
-#[allow(nonstandard_style)]
 #[derive(Deserialize, Debug)]
 pub struct TickerUpdateMessage {
     pub market_ticker: String,
@@ -205,7 +237,6 @@ pub struct TickerUpdateMessage {
     pub dollar_volume: i64,
     pub dollar_open_interest: i64,
     pub ts: i64,
-    pub Clock: i64, // idk why api makes this upper case
 }
 
 // User order fills channel
