@@ -141,7 +141,7 @@ pub struct MarketsQuery {
     pub max_close_ts: Option<i64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub min_close_ts: Option<i64>,
-    #[serde(rename = "statuses", skip_serializing_if = "Option::is_none")]
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub status: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tickers: Option<String>,

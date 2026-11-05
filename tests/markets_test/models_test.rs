@@ -105,3 +105,16 @@ fn test_candlestick_display_prints_field_values() {
         )
     );
 }
+
+#[test]
+fn test_markets_query_sends_status_filter_as_status() {
+    let query = MarketsQuery {
+        series_ticker: Some("KXBTC15M".to_string()),
+        status: Some("settled".to_string()),
+        ..Default::default()
+    };
+    assert_eq!(
+        serde_urlencoded::to_string(&query).unwrap(),
+        "series_ticker=KXBTC15M&status=settled"
+    );
+}
